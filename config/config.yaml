@@ -1,0 +1,37 @@
+project:
+  id: SNH-AI-04
+  name: SenseFusion
+  subtitle: AI for Missing-Sensor Intelligence
+  data_source_label: SYNTHETIC_LABELED
+
+sensors:
+  - id: temp_c
+    name: Bearing Temp
+    unit: "°C"
+    nominal: 68.0
+    noise_std: 0.45
+  - id: vib_mms
+    name: Vibration RMS
+    unit: "mm/s"
+    nominal: 2.85
+    noise_std: 0.08
+  - id: current_a
+    name: Phase Current
+    unit: "A"
+    nominal: 14.20
+    noise_std: 0.18
+  - id: pressure_bar
+    name: Line Pressure
+    unit: "bar"
+    nominal: 6.40
+    noise_std: 0.06
+
+model:
+  window_size: 24
+  hidden_dim: 64
+  dropout: 0.15
+  mc_samples: 25
+  epochs: 35
+  batch_size: 32
+  learning_rate: 0.002
+  checkpoint_path: checkpoints/sensefusion_model.pt

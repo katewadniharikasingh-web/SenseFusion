@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SenseFusion (SNH-AI-04) — Missing-Sensor Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0b0f17;
+      --bg-panel: #121824;
+      --bg-card: #182030;
+      --border: #263248;
+      --text-main: #e6edf7;
+      --text-muted: #93a4bc;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge-id {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge-synth {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    h1 { font-size: 17px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: var(--text-muted); }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .control-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    select, input[type="range"], button {
+      width: 100%;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    button.primary {
+      background: var(--accent-cyan);
+      color: #061018;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary { cursor: pointer; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--accent-cyan); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 250px;
+    }
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track {
+      height: 8px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; background: var(--accent-emerald); transition: width 0.25s ease; }
+    .bar-fill.unc { background: var(--accent-violet); }
+    .event-log {
+      max-height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+    }
+    .log-entry { padding: 4px 0; border-bottom: 1px solid rgba(38, 50, 72, 0.55); }
+    .log-entry:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge-id">SNH-AI-04</span>
+      <div>
+        <h1>SenseFusion — AI for Missing-Sensor Intelligence</h1>
+        <div class="subtitle">Live PyTorch Cross-Sensor Reconstruction &amp; Adaptive Fusion Telemetry</div>
+      </div>
+    </div>
+    <span class="badge-synth" id="data-source-badge">DATA SOURCE: SYNTHETIC_LABELED</span>
+  </header>
+
+  <div class="container">
+    <aside class="panel">
+      <div class="panel-title">Failure Injection Controls</div>
+
+      <div class="control-group">
+        <label>Missing / Faulted Sensors</label>
+        <div class="checkbox-grid">
+          <label class="chk-item"><input type="checkbox" class="sensor-chk" value="temp_c" /> Bearing Temp</label>
+          <label class="chk-item"><input type="checkbox" class="sensor-chk" value="vib_mms" checked /> Vibration RMS</label>
+          <label class="chk-item"><input type="checkbox" class="sensor-chk" value="current_a" /> Phase Current</label>
+          <label class="chk-item"><input type="checkbox" class="sensor-chk" value="pressure_bar" /> Line Pressure</label>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="fault-type">Fault Mode</label>
+        <select id="fault-type">
+          <option value="dropout">Sensor Dropout (Missing Stream)</option>
+          <option value="stuck">Stuck / Frozen Sensor</option>
+          <option value="drift">Calibration Drift</option>
+          <option value="noisy">High-Noise Degradation</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="step-slider">Telemetry Window Index: <strong id="step-val">320</strong></label>
+        <input type="range" id="step-slider" min="0" max="1350" value="320" />
+      </div>
+
+      <div class="control-group">
+        <label for="drift-slider">Drift Rate: <strong id="drift-val">0.05</strong></label>
+        <input type="range" id="drift-slider" min="0.01" max="0.25" step="0.01" value="0.05" />
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="run-btn">Run Inference</button>
+        <button class="secondary" id="stream-btn">Auto-Step: OFF</button>
+      </div>
+    </aside>
+
+    <main>
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Window MAE (Fused)</div>
+          <div class="kpi-val" id="kpi-win-mae">—</div>
+          <div class="kpi-sub">Current 24-step window</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Test Set MAE</div>
+          <div class="kpi-val" id="kpi-test-mae">—</div>
+          <div class="kpi-sub">PyTorch model evaluation</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Test Set RMSE</div>
+          <div class="kpi-val" id="kpi-test-rmse">—</div>
+          <div class="kpi-sub">Across 4 sensor channels</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Test Windows</div>
+          <div class="kpi-val" id="kpi-win-count">—</div>
+          <div class="kpi-sub">SYNTHETIC_LABELED split</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="chart-box">
+          <div class="panel-title">Vibration RMS (mm/s) — Ground Truth vs Reconstructed</div>
+          <canvas id="vibChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="panel-title">Bearing Temp (°C) — Ground Truth vs Reconstructed</div>
+          <canvas id="tempChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="panel-title">Phase Current (A) — Ground Truth vs Reconstructed</div>
+          <canvas id="currentChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="panel-title">Line Pressure (bar) — Ground Truth vs Reconstructed</div>
+          <canvas id="pressureChart"></canvas>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="panel">
+          <div class="panel-title">Adaptive Fusion Weights &amp; Predictive Uncertainty (1σ)</div>
+          <div id="weights-uncertainty-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Backend Inference Event Log</div>
+          <div class="event-log" id="event-log"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let vibChart, tempChart, currentChart, pressureChart;
+    let streamTimer = null;
+
+    function createLineChart(ctx, label, unit) {
+      return new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            { label: `Ground Truth (${unit})`, data: [], borderColor: "#22d3ee", borderWidth: 2, pointRadius: 1.5, tension: 0.25 },
+            { label: `Reconstructed (${unit})`, data: [], borderColor: "#f59e0b", borderDash: [5, 4], borderWidth: 2, pointRadius: 1.5, tension: 0.25 },
+            { label: `Fused Output (${unit})`, data: [], borderColor: "#10b981", borderWidth: 1.8, pointRadius: 1, tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxTicksLimit: 8 }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+          }
+        }
+      });
+    }
+
+    function logEvent(msg) {
+      const el = document.getElementById("event-log");
+      const row = document.createElement("div");
+      row.className = "log-entry";
+      const ts = new Date().toLocaleTimeString();
+      row.textContent = `[${ts}] ${msg}`;
+      el.prepend(row);
+    }
+
+    function getSelectedSensors() {
+      return Array.from(document.querySelectorAll(".sensor-chk:checked")).map(cb => cb.value);
+    }
+
+    function renderWeightsAndUncertainty(data) {
+      const names = {
+        temp_c: "Bearing Temp (°C)",
+        vib_mms: "Vibration RMS (mm/s)",
+        current_a: "Phase Current (A)",
+        pressure_bar: "Line Pressure (bar)"
+      };
+      const container = document.getElementById("weights-uncertainty-list");
+      container.innerHTML = "";
+
+      Object.keys(names).forEach(key => {
+        const s = data.sensors[key];
+        const wPct = (s.mean_fusion_weight * 100).toFixed(1);
+        const unc = s.mean_uncertainty_std.toFixed(3);
+        const uncPct = Math.min(100, (s.mean_uncertainty_std / 1.5) * 100).toFixed(0);
+
+        const wrap = document.createElement("div");
+        wrap.className = "bar-row";
+        wrap.innerHTML = `
+          <div class="bar-meta">
+            <span><strong>${names[key]}</strong> — Weight: <strong>${wPct}%</strong></span>
+            <span>Uncertainty (1σ): <strong>${unc}</strong></span>
+          </div>
+          <div class="bar-track" style="margin-bottom:4px;"><div class="bar-fill" style="width:${wPct}%"></div></div>
+          <div class="bar-track"><div class="bar-fill unc" style="width:${uncPct}%"></div></div>
+        `;
+        container.appendChild(wrap);
+      });
+    }
+
+    async function runInference() {
+      const stepIndex = parseInt(document.getElementById("step-slider").value, 10);
+      const faultType = document.getElementById("fault-type").value;
+      const driftRate = parseFloat(document.getElementById("drift-slider").value);
+      const missingSensors = getSelectedSensors();
+
+      try {
+        const resp = await fetch("/api/v1/infer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            step_index: stepIndex,
+            missing_sensors: missingSensors,
+            fault_type: faultType,
+            drift_rate: driftRate
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`Backend returned ${resp.status}`);
+        }
+        const data = await resp.json();
+
+        document.getElementById("data-source-badge").textContent = `DATA SOURCE: ${data.data_source}`;
+        document.getElementById("kpi-win-mae").textContent = data.window_mae.toFixed(4);
+        document.getElementById("kpi-test-mae").textContent = data.model_benchmark_metrics.overall_mae.toFixed(4);
+        document.getElementById("kpi-test-rmse").textContent = data.model_benchmark_metrics.overall_rmse.toFixed(4);
+        document.getElementById("kpi-win-count").textContent = data.model_benchmark_metrics.num_test_windows;
+
+        const labels = data.sensors.vib_mms.ground_truth.map((_, idx) => `t+${idx}`);
+        const chartData = [
+          [vibChart, data.sensors.vib_mms],
+          [tempChart, data.sensors.temp_c],
+          [currentChart, data.sensors.current_a],
+          [pressureChart, data.sensors.pressure_bar]
+        ];
+
+        chartData.forEach(([chart, sensor]) => {
+          chart.data.labels = labels;
+          chart.data.datasets[0].data = sensor.ground_truth;
+          chart.data.datasets[1].data = sensor.reconstructed;
+          chart.data.datasets[2].data = sensor.fused;
+          chart.update();
+        });
+
+        renderWeightsAndUncertainty(data);
+        logEvent(
+          `step=${data.step_index} fault=${faultType} missing=[${missingSensors.join(",") || "none"}] -> win_MAE=${data.window_mae.toFixed(4)}`
+        );
+      } catch (error) {
+        logEvent(`ERROR: Inference failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      vibChart = createLineChart(document.getElementById("vibChart").getContext("2d"), "Vibration", "mm/s");
+      tempChart = createLineChart(document.getElementById("tempChart").getContext("2d"), "Temp", "°C");
+      currentChart = createLineChart(document.getElementById("currentChart").getContext("2d"), "Current", "A");
+      pressureChart = createLineChart(document.getElementById("pressureChart").getContext("2d"), "Pressure", "bar");
+
+      document.getElementById("step-slider").addEventListener("input", e => {
+        document.getElementById("step-val").textContent = e.target.value;
+      });
+      document.getElementById("drift-slider").addEventListener("input", e => {
+        document.getElementById("drift-val").textContent = parseFloat(e.target.value).toFixed(2);
+      });
+      document.getElementById("run-btn").addEventListener("click", runInference);
+
+      document.getElementById("stream-btn").addEventListener("click", e => {
+        if (streamTimer) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          e.target.textContent = "Auto-Step: OFF";
+        } else {
+          e.target.textContent = "Auto-Step: ON";
+          streamTimer = setInterval(() => {
+            const slider = document.getElementById("step-slider");
+            let next = parseInt(slider.value, 10) + 8;
+            if (next > parseInt(slider.max, 10)) next = 0;
+            slider.value = next;
+            document.getElementById("step-val").textContent = next;
+            runInference();
+          }, 1200);
+        }
+      });
+
+      runInference();
+    });
+  </script>
+</body>
+</html>
